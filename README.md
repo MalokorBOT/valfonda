@@ -25,6 +25,8 @@ Serve un hosting statico gratuito (il gioco è una pagina web con il motore in W
 - carica `build/valfonda-web.zip` su itch.io (progetto HTML, "Embed in page", spunta *Mobile friendly*, orientamento verticale) 
 - oppure pubblica la cartella `build/web` su GitHub Pages/Netlify (Netlify Drop: trascini la cartella e ottieni un link).
 
+**GitHub Pages automatico:** il workflow `.github/workflows/pages.yml` esegue i test, esporta e pubblica a ogni push su `main`. Va attivato una volta da Settings → Pages → Source: "GitHub Actions". Il link sarà `https://<utente>.github.io/valfonda/`.
+
 Su Android e iPhone puoi poi usare "Aggiungi a schermata Home" per aprirlo come un'app.
 
 Velocità del mondo: alla creazione scegli x1, x10 (consigliato per provare) o x100. In Impostazioni ci sono strumenti di test: salta avanti 1/8/24 ore, abbonamento demo, +100 Gold demo.

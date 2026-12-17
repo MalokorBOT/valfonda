@@ -1,0 +1,55 @@
+# A ogni push su main: test delle regole, export web con Godot 4.3, pubblicazione su GitHub Pages.
+# Una sola volta, su GitHub: Settings > Pages > Source: "GitHub Actions".
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.3-stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica Godot e i template web
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}
+          curl -sSL -o godot.zip $base/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          curl -sSL -o tpl.tpz $base/Godot_v${GODOT_VERSION}_export_templates.tpz
+          dir=~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          mkdir -p $dir
+          unzip -q -j tpl.tpz 'templates/web_nothreads_release.zip' 'templates/web_release.zip' 'templates/version.txt' -d $dir
+          rm godot.zip tpl.tpz
+      - name: Test delle regole
+        run: |
+          godot --headless --path . --import || true
+          godot --headless --path . -s tests/run_tests.gd
+      - name: Export web
+        run: GODOT=godot tools/build_web.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
